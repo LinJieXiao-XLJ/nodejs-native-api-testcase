@@ -44,6 +44,20 @@ def lookup(case_id):
     return str(target)
 
 
+def source_file_of(target):
+    """把 Jest nodeId（文件路径::用例名）统一为仓库根相对文件路径。"""
+    text = str(target)
+    if "::" in text:
+        candidate = text.split("::", 1)[0].strip().replace("\\", "/")
+        if candidate.startswith("./"):
+            candidate = candidate[2:]
+        if (ROOT / candidate).is_file():
+            return candidate
+        if (ROOT / "tests" / candidate).is_file():
+            return "tests/" + candidate
+    return "tests"
+
+
 def cmd_list(args):
     data = load_map()
     entries = []
@@ -56,7 +70,7 @@ def cmd_list(args):
             "caseId": case_id,
             "automationType": args.automation_type,
             "nodeId": str(target),
-            "sourceFile": "tests",
+            "sourceFile": source_file_of(target),
             "description": "",
         })
     entries.sort(key=lambda item: item["caseId"])
